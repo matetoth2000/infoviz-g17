@@ -1,5 +1,6 @@
 import type { Route } from "./+types/index";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import * as d3 from "d3";
 import { renderToString } from "react-dom/server";
 
@@ -40,6 +41,7 @@ export default function Index() {
 
   const barChartRef = useRef<HTMLDivElement>(null);
   const { size: barChartSize } = useVisualizationSize(barChartRef);
+  const [searchParams] = useSearchParams();
 
   // load emission data in state
   const [emLoading, setEmLoading] = useState(true);
@@ -64,6 +66,7 @@ export default function Index() {
   // two dropdown states
   const [countryA, setCountryA] = useState<string>("DEU");
   const [countryB, setCountryB] = useState<string>("FRA");
+  const [appliedParams, setAppliedParams] = useState(false);
 
   // shared selected year
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
@@ -117,6 +120,27 @@ export default function Index() {
   const emissionOptions = useMemo(() => {
     return emissionsData.map((c) => ({ label: c.country, value: c.iso3 }));
   }, [emissionsData]);
+
+  // apply query params once data available
+  useEffect(() => {
+    if (appliedParams) return;
+    if (emLoading) return;
+
+    const paramA = searchParams.get("countryA");
+    const paramB = searchParams.get("countryB");
+
+    const isoSet = new Set(emissionsData.map((c) => c.iso3));
+
+    let nextA = countryA;
+    let nextB = countryB;
+
+    if (paramA && isoSet.has(paramA)) nextA = paramA;
+    if (paramB && isoSet.has(paramB)) nextB = paramB;
+
+    setCountryA(nextA);
+    setCountryB(nextB);
+    setAppliedParams(true);
+  }, [appliedParams, emLoading, emissionsData, searchParams, countryA, countryB]);
 
   // finder for worldBank data
   function findWbPoint(emCountryName: string, year: number) {
@@ -480,12 +504,20 @@ export default function Index() {
         <p className="w-full p-4 bg-zinc-900 rounded-xl border border-zinc-800">
           CO₂ Consumption Comparison (MtCO₂ Per Capita)
         </p>
-        <a
-          href="/map"
-          className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
-        >
-          ← Back to World Map
-        </a>
+        <div className="flex gap-2">
+          <a
+            href="/map"
+            className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
+          >
+            World Map
+          </a>
+          <a
+            href="/scatter"
+            className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
+          >
+            Scatterplot
+          </a>
+        </div>
       </div>
 
       <div className="h-[85%] grid grid-cols-[auto_256px] gap-4">

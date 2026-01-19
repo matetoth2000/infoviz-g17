@@ -202,12 +202,20 @@ export default function MapPage() {
         <p className="w-full p-4 bg-zinc-900 rounded-xl border border-zinc-800">
           Global CO₂ Emissions Map ({selectedYear})
         </p>
-        <a
-          href="/"
-          className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
-        >
-          ← Back to Charts
-        </a>
+        <div className="flex gap-2">
+          <a
+            href="/"
+            className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
+          >
+            Comparison
+          </a>
+          <a
+            href="/scatter"
+            className="min-w-fit h-full flex items-center px-4 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-xl text-sm text-zinc-300 transition-colors"
+          >
+            Scatterplot
+          </a>
+        </div>
       </div>
 
       <div className="flex-1 grid grid-cols-[1fr_240px] gap-4 min-h-0">

@@ -11,6 +11,10 @@ export type WbPoint = {
   co2: number | null;
   renewableShare: number | null;
   electricityAccess: number | null;
+  internetUsers: number | null;
+  lifeExpectancy: number | null;
+  giniIndex: number | null;
+  populationDensity: number | null;
 };
 
 export type WbSeries = {
@@ -71,6 +75,10 @@ export async function loadWorldBank(): Promise<WbSeries[]> {
         co2: toNumOrNull(r["CO2_emisions"]),
         renewableShare: toNumOrNull(r["renewvable_energy_consumption%"]),
         electricityAccess: toNumOrNull(r["access_to_electricity%"]),
+        internetUsers: toNumOrNull(r["individuals_using_internet%"]),
+        lifeExpectancy: toNumOrNull(r["life_expectancy_at_birth"]),
+        giniIndex: toNumOrNull(r["gini_index"]),
+        populationDensity: toNumOrNull(r["population_density"]),
       };
 
       return { country, point };
